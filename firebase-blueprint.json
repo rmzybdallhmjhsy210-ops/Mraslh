@@ -1,0 +1,159 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account profile and encrypted cloud backup preferences.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "about": { "type": "string", "maxLength": 160 },
+        "autoBackupEnabled": { "type": "boolean" },
+        "schedule": { "type": "string", "enum": ["manual", "daily", "weekly"] },
+        "includeMedia": { "type": "boolean" },
+        "lastSyncedAt": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "displayName", "autoBackupEnabled", "schedule", "includeMedia", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Encrypted conversation metadata owned by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "about": { "type": "string", "maxLength": 160 },
+        "avatarUrl": { "type": "string", "maxLength": 240 },
+        "isGroup": { "type": "boolean" },
+        "members": { "type": "array" },
+        "online": { "type": "boolean" },
+        "lastSeenText": { "type": "string", "maxLength": 80 },
+        "unreadCount": { "type": "number" },
+        "pinned": { "type": "boolean" },
+        "keyVersion": { "type": "number" },
+        "verified": { "type": "boolean" },
+        "peerIdentitySeed": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "updatedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "name", "about", "isGroup", "online", "lastSeenText", "unreadCount", "keyVersion", "verified", "peerIdentitySeed", "updatedAtMs", "createdAt", "updatedAt"]
+    },
+    "EncryptedMessage": {
+      "title": "EncryptedMessage",
+      "description": "End-to-end encrypted message stored inside a conversation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "kind": { "type": "string", "enum": ["text", "voice", "image"] },
+        "timestampMs": { "type": "number" },
+        "status": { "type": "string", "enum": ["sending", "sent", "delivered", "read"] },
+        "ciphertextBase64": { "type": "string", "minLength": 1, "maxLength": 200000 },
+        "ivBase64": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "algorithm": { "type": "string", "enum": ["AES-256-GCM"] },
+        "keyVersion": { "type": "number" },
+        "replyToId": { "type": "string", "maxLength": 128 },
+        "voiceDurationSec": { "type": "number" },
+        "reactions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "conversationId", "senderId", "senderName", "kind", "timestampMs", "status", "ciphertextBase64", "ivBase64", "algorithm", "keyVersion", "createdAt", "updatedAt"]
+    },
+    "CallLog": {
+      "title": "CallLog",
+      "description": "Voice and video call history entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contactName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "contactAvatar": { "type": "string", "maxLength": 240 },
+        "type": { "type": "string", "enum": ["voice", "video"] },
+        "direction": { "type": "string", "enum": ["outgoing", "incoming", "missed"] },
+        "startedAtMs": { "type": "number" },
+        "durationSec": { "type": "number" },
+        "encrypted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "conversationId", "contactName", "type", "direction", "startedAtMs", "durationSec", "encrypted", "createdAt"]
+    },
+    "CloudBackup": {
+      "title": "CloudBackup",
+      "description": "Password-protected PBKDF2+AES-256-GCM encrypted cloud backup archive.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAtMs": { "type": "number" },
+        "sizeBytes": { "type": "number" },
+        "messageCount": { "type": "number" },
+        "conversationCount": { "type": "number" },
+        "callCount": { "type": "number" },
+        "schedule": { "type": "string", "enum": ["manual", "daily", "weekly"] },
+        "saltBase64": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "ivBase64": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "ciphertextBase64": { "type": "string", "minLength": 1, "maxLength": 650000 },
+        "algorithm": { "type": "string", "enum": ["PBKDF2-SHA256+AES-256-GCM"] },
+        "iterations": { "type": "number" },
+        "checksumSha256": { "type": "string", "minLength": 32, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "label", "createdAtMs", "sizeBytes", "messageCount", "conversationCount", "callCount", "schedule", "saltBase64", "ivBase64", "ciphertextBase64", "algorithm", "iterations", "checksumSha256", "createdAt"]
+    },
+    "CallRoom": {
+      "title": "CallRoom",
+      "description": "WebRTC signaling room for voice and video calls.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callType": { "type": "string", "enum": ["voice", "video"] },
+        "status": { "type": "string", "enum": ["ringing", "active", "ended"] },
+        "offerSdp": { "type": "string", "maxLength": 24000 },
+        "answerSdp": { "type": "string", "maxLength": 24000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "hostUid", "conversationId", "callType", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user profile and cloud backup configuration."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "User's E2EE conversations."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/EncryptedMessage" },
+      "description": "E2EE encrypted messages inside a conversation."
+    },
+    "/users/{userId}/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallLog" },
+      "description": "Voice and video call records owned by the user."
+    },
+    "/users/{userId}/backups/{backupId}": {
+      "schema": { "$ref": "#/entities/CloudBackup" },
+      "description": "Password-protected encrypted cloud backup archives."
+    },
+    "/callRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/CallRoom" },
+      "description": "WebRTC signaling rooms for active voice and video calls."
+    }
+  }
+}

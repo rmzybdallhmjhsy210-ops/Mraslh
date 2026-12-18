@@ -1,0 +1,6 @@
+{
+  "name": "تواصل — مراسلة ومكالمات مشفرة",
+  "description": "تطبيق مراسلة فورية متكامل مثل واتساب مع دعم المكالمات الصوتية والمرئية، تشفير تام بين الطرفين (E2EE)، وحفظ مشفر لسجل المحادثات على السحابة.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
